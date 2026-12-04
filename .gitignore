@@ -24,3 +24,6 @@ deployment_package/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local study/report/prompt text files (keep backend/requirements.txt)
+/*.txt
