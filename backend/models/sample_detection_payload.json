@@ -1,0 +1,317 @@
+{
+  "status": "success",
+  "image_name": "class_1_01841.jpg",
+  "total_anomalies_detected": 18,
+  "detections": [
+    {
+      "patch_id": 33,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 310.83772819472614,
+        "y": 76.04665314401623
+      },
+      "pixel_bbox": {
+        "x": 294,
+        "y": 60,
+        "w": 35,
+        "h": 29
+      },
+      "area_pixels": 493,
+      "anomaly_score": -0.071037772566656
+    },
+    {
+      "patch_id": 50,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 302.6263736263736,
+        "y": 99.14652014652015
+      },
+      "pixel_bbox": {
+        "x": 288,
+        "y": 88,
+        "w": 31,
+        "h": 24
+      },
+      "area_pixels": 273,
+      "anomaly_score": -0.0357702951249399
+    },
+    {
+      "patch_id": 52,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 370.02902155887233,
+        "y": 115.44444444444444
+      },
+      "pixel_bbox": {
+        "x": 340,
+        "y": 91,
+        "w": 51,
+        "h": 54
+      },
+      "area_pixels": 1206,
+      "anomaly_score": -0.04692632588195145
+    },
+    {
+      "patch_id": 58,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 248.71343402225756,
+        "y": 140.3449920508744
+      },
+      "pixel_bbox": {
+        "x": 198,
+        "y": 103,
+        "w": 103,
+        "h": 71
+      },
+      "area_pixels": 2516,
+      "anomaly_score": -0.15104404806198757
+    },
+    {
+      "patch_id": 78,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 347.328125,
+        "y": 171.39409722222223
+      },
+      "pixel_bbox": {
+        "x": 332,
+        "y": 152,
+        "w": 30,
+        "h": 44
+      },
+      "area_pixels": 576,
+      "anomaly_score": -0.033563191247355295
+    },
+    {
+      "patch_id": 79,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 161.28571428571428,
+        "y": 161.16326530612244
+      },
+      "pixel_bbox": {
+        "x": 151,
+        "y": 158,
+        "w": 22,
+        "h": 7
+      },
+      "area_pixels": 98,
+      "anomaly_score": -0.0034942831529525265
+    },
+    {
+      "patch_id": 84,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 143.89002172822998,
+        "y": 249.4069864616413
+      },
+      "pixel_bbox": {
+        "x": 58,
+        "y": 168,
+        "w": 171,
+        "h": 152
+      },
+      "area_pixels": 5983,
+      "anomaly_score": -0.22416603528266688
+    },
+    {
+      "patch_id": 94,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 297.7386934673367,
+        "y": 209.3253768844221
+      },
+      "pixel_bbox": {
+        "x": 271,
+        "y": 197,
+        "w": 59,
+        "h": 30
+      },
+      "area_pixels": 796,
+      "anomaly_score": -0.08423234558720583
+    },
+    {
+      "patch_id": 113,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 217.74683544303798,
+        "y": 232.9367088607595
+      },
+      "pixel_bbox": {
+        "x": 211,
+        "y": 230,
+        "w": 14,
+        "h": 8
+      },
+      "area_pixels": 79,
+      "anomaly_score": -0.047504108176900095
+    },
+    {
+      "patch_id": 125,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 273.44444444444446,
+        "y": 253.0
+      },
+      "pixel_bbox": {
+        "x": 270,
+        "y": 252,
+        "w": 8,
+        "h": 3
+      },
+      "area_pixels": 18,
+      "anomaly_score": -0.005588886629787071
+    },
+    {
+      "patch_id": 126,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 313.1144578313253,
+        "y": 263.18674698795184
+      },
+      "pixel_bbox": {
+        "x": 300,
+        "y": 253,
+        "w": 23,
+        "h": 19
+      },
+      "area_pixels": 166,
+      "anomaly_score": -0.005231638962975849
+    },
+    {
+      "patch_id": 143,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 301.99399399399397,
+        "y": 293.5045045045045
+      },
+      "pixel_bbox": {
+        "x": 278,
+        "y": 286,
+        "w": 45,
+        "h": 21
+      },
+      "area_pixels": 333,
+      "anomaly_score": -0.04833357098741198
+    },
+    {
+      "patch_id": 144,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 397.1875,
+        "y": 289.9375
+      },
+      "pixel_bbox": {
+        "x": 394,
+        "y": 287,
+        "w": 6,
+        "h": 8
+      },
+      "area_pixels": 32,
+      "anomaly_score": -7.546404688407726e-05
+    },
+    {
+      "patch_id": 152,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 384.3100233100233,
+        "y": 326.16550116550115
+      },
+      "pixel_bbox": {
+        "x": 373,
+        "y": 304,
+        "w": 25,
+        "h": 40
+      },
+      "area_pixels": 429,
+      "anomaly_score": -0.0023344127855239316
+    },
+    {
+      "patch_id": 171,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 147.69642857142858,
+        "y": 345.82142857142856
+      },
+      "pixel_bbox": {
+        "x": 144,
+        "y": 342,
+        "w": 8,
+        "h": 9
+      },
+      "area_pixels": 56,
+      "anomaly_score": -0.029011667490202897
+    },
+    {
+      "patch_id": 178,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 9.618367346938776,
+        "y": 373.0244897959184
+      },
+      "pixel_bbox": {
+        "x": 0,
+        "y": 354,
+        "w": 28,
+        "h": 39
+      },
+      "area_pixels": 490,
+      "anomaly_score": -0.06732114942480161
+    },
+    {
+      "patch_id": 196,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 45.3235294117647,
+        "y": 388.9117647058824
+      },
+      "pixel_bbox": {
+        "x": 42,
+        "y": 387,
+        "w": 8,
+        "h": 5
+      },
+      "area_pixels": 34,
+      "anomaly_score": -0.037645921845847474
+    },
+    {
+      "patch_id": 201,
+      "georeferenced": false,
+      "explanation": "Ordinary JPEG/PNG image lacks geospatial metadata; real-world GPS coordinates cannot be reliably provided.",
+      "pixel_centroid": {
+        "x": 291.0,
+        "y": 397.3448275862069
+      },
+      "pixel_bbox": {
+        "x": 288,
+        "y": 395,
+        "w": 7,
+        "h": 5
+      },
+      "area_pixels": 29,
+      "anomaly_score": -0.0024935689423664087
+    }
+  ],
+  "summary": {
+    "total_spill_area_px": 13607,
+    "mean_anomaly_score": -0.04976526034435649
+  }
+}

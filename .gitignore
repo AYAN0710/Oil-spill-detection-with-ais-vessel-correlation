@@ -1,0 +1,26 @@
+# Dataset (large local Kaggle CSIRO images)
+kaggle/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+
+# Node / Frontend build
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Redundant deployment archive (models are in backend/models/)
+oil_spill_deployment_package.zip
+deployment_package/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

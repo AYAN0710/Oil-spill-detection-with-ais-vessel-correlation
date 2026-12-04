@@ -1,0 +1,357 @@
+================================================================================
+UNSUPERVISED OIL SPILL DETECTION USING SENTINEL-1 SAR SATELLITE IMAGERY
+WITH AIS VESSEL SPATIO-TEMPORAL CORRELATION
+================================================================================
+Course: INT396 — Unsupervised Learning
+Format: IEEE Conference / Technical Report Structure
+================================================================================
+
+
+name : ayan kar
+12409152
+computer science and engineering (ai ml)
+lovely professional university
+ayankar956@gmail.com
+
+ABSTRACT
+--------------------------------------------------------------------------------
+Marine oil spills pose severe ecological and economic threats to coastal and
+oceanic ecosystems. Spaceborne Synthetic Aperture Radar (SAR), such as Sentinel-1
+(C-band, 5.405 GHz), enables all-weather, day-and-night monitoring of ocean
+surfaces because mineral oil slicks dampen short gravity-capillary waves,
+producing dark low-backscatter regions against brighter surrounding sea clutter.
+However, real-world SAR datasets frequently lack pixel-level ground-truth
+segmentation masks, making supervised pixel-wise segmentation models impractical
+without costly manual annotation. Furthermore, natural look-alikes such as
+low-wind zones and biogenic films mimic oil slicks, and SAR imagery alone
+cannot identify the responsible vessel.
+
+In this project, we present an end-to-end unsupervised marine oil spill
+detection and vessel attribution system built on the CSIRO Sentinel-1 SAR
+dataset (5,538 verified real images; 5,548 total files including 10 sample
+chips). Our pipeline combines median speckle filtering, dynamic backscatter
+thresholding (mu - 0.75 * sigma), connected-component candidate extraction, and
+13-dimensional patch feature engineering (statistical, geometric, and GLCM
+texture features) standardized via StandardScaler and modeled with an
+unsupervised Isolation Forest (n_estimators=150, contamination=0.08). To
+eliminate false positives on Class 0 clean-sea and natural look-alike scenes
+observed during standalone notebook evaluation, the deployed FastAPI inference
+engine introduces a dual-stage architecture gated by a scene-level Random
+Forest classifier (trained on 2,400 scenes, achieving 89.5% holdout accuracy).
+Additionally, an independent Automatic Identification System (AIS) vessel
+tracking module utilizes unsupervised DBSCAN spatial clustering (eps=50 pixels,
+min_samples=2) to correlate detected oil slick centroids with vessel
+positions and trajectories, isolating primary suspect polluters from unrelated
+marine traffic.
+
+INDEX TERMS
+--------------------------------------------------------------------------------
+Sentinel-1 SAR, Oil Spill Detection, Unsupervised Learning, Isolation Forest,
+DBSCAN, GLCM Texture Features, AIS Vessel Tracking, Spatio-Temporal Correlation,
+Marine Pollution Monitoring.
+
+
+================================================================================
+I. INTRODUCTION
+================================================================================
+Oil pollution in marine environments originates from accidental tanker spills,
+illegal bilge discharges, and offshore operations. Rapid detection and source
+attribution are critical for maritime enforcement and environmental response.
+Optical satellite sensors depend on solar illumination and are obstructed by
+cloud cover. In contrast, Synthetic Aperture Radar (SAR) sensors actively
+transmit microwave pulses and measure surface backscatter, functioning reliably
+through clouds and darkness.
+
+On a clean ocean surface, wind-generated capillary waves scatter radar energy
+back toward the sensor (Bragg scattering), resulting in bright grayscale
+intensities. When an oil slick is present, it forms a surface film that
+suppresses capillary waves—a phenomenon known as capillary wave damping. The
+smoothed surface reflects radar energy specularly away from the satellite,
+producing a dark patch (low backscatter) in the SAR image.
+
+Despite this physical signature, automated detection faces three major
+obstacles:
+1. Absence of Pixel Masks: Real-world SAR repositories such as the CSIRO
+   Sentinel-1 dataset provide image-level labels (Class 0 vs. Class 1) rather
+   than pixel-level ground-truth masks (CASE C evaluation).
+2. Natural Look-Alikes: Low-wind calm zones, rain cells, and organic films also
+   create dark regions in SAR imagery.
+3. Polluter Attribution: Detecting a slick does not identify which vessel
+   discharged it without correlating spatial vessel traffic (AIS data).
+
+To address these challenges at a clean, modular level suitable for an
+unsupervised learning workflow, this project integrates:
+- An unsupervised Isolation Forest model trained in Jupyter Notebook
+  (`Oil_Spill_Detection_Sentinel1_SAR.ipynb`) without pixel labels.
+- A dual-stage inference engine (`backend/predictor.py`) combining a scene-level
+  gating classifier with unsupervised patch anomaly segmentation.
+- A dedicated unsupervised DBSCAN AIS vessel correlation module
+  (`backend/ais_tracker.py`) served via FastAPI (`backend/main.py`) and
+  visualized in a React + Vite web application (`frontend/src/App.jsx`).
+
+
+================================================================================
+II. DATASET SPECIFICATION & INSPECTION
+================================================================================
+The project uses the CSIRO Sentinel-1 SAR Oil Spill Dataset stored locally
+under `kaggle/data/`.
+
+Table I: CSIRO Sentinel-1 SAR Dataset Composition
+--------------------------------------------------------------------------------
+Category                                      Count / Specification
+--------------------------------------------------------------------------------
+Total Satellite Images Found                  5,548 (incl. 10 sample chips)
+Verified Real Class 0 (Clean / Look-alike)    3,695 images
+Verified Real Class 1 (Oil Spill Present)     1,843 images
+Verified Real Images (Excluding Samples)      5,538 images
+Image Resolution & Channels                   400 x 400 pixels, Grayscale (uint8)
+Notebook Subset (70% / 30% Split)             120 images (84 Train / 36 Test)
+Notebook Test Set Breakdown                   21 Class 0 + 15 Class 1
+Pixel-Level Ground Truth Masks                None (CASE C Evaluation)
+--------------------------------------------------------------------------------
+
+Dataset inspection (Notebook Cells 7 and 9) confirmed that pixel-level
+segmentation masks do not exist in this dataset. In accordance with strict
+scientific evaluation (CASE C), no synthetic ground-truth pixel masks were
+fabricated.
+
+
+================================================================================
+III. PROPOSED METHODOLOGY: OIL SPILL DETECTION MODEL
+================================================================================
+
+A. SAR Image Preprocessing & Candidate Extraction
+Raw SAR imagery suffers from granular multiplicative interference known as
+speckle noise. Both the training notebook and `backend/predictor.py` apply the
+following preprocessing pipeline:
+1. Grayscale Conversion: Images are loaded as single-channel 8-bit arrays.
+2. Speckle Filtering: A 2D Median Filter (`cv2.medianBlur`) with kernel size
+   `ksize = 5` suppresses impulse speckle while preserving slick edges.
+3. Dynamic Backscatter Thresholding Baseline:
+   Let mu and sigma denote the global mean and standard deviation of the
+   denoised image. The adaptive threshold T is defined as:
+
+       T = mu - k * sigma,    where k = 0.75
+
+   In `backend/predictor.py`, T is upper-bounded at 115.0 (`min(T, 115.0)`) to
+   prevent normal wave troughs in bright ocean scenes from being extracted as
+   dark candidates. Pixels below T form the initial binary mask.
+4. Morphological Cleanup: Morphological opening (`cv2.MORPH_OPEN`) with a 3 x 3
+   elliptical structuring element (`cv2.MORPH_ELLIPSE`) removes isolated noise
+   specks.
+5. Connected Component Extraction: `cv2.connectedComponentsWithStats()`
+   isolates contiguous dark candidate patches. The notebook retains patches
+   with area >= 15 pixels; `backend/predictor.py` enforces area >= 50 pixels and
+   patch mean intensity <= 105.0.
+
+B. 13-Dimensional Feature Engineering
+Dark intensity alone cannot separate oil slicks from artifacts. Each candidate
+patch is represented by 13 numerical features across three domains:
+1. Statistical / Intensity Features (5):
+   - `mean_intensity`, `std_intensity`, `min_intensity`, `max_intensity`
+   - `surrounding_contrast`: Difference between the mean intensity of a 7 x 7
+     morphologically dilated surrounding background ring and the patch mean.
+2. Geometric / Morphological Features (5):
+   - `area`: Pixel count of the candidate region.
+   - `perimeter`: External contour arc length.
+   - `aspect_ratio`: Bounding box width divided by height (`w / max(h, 1)`).
+   - `compactness`: `(4 * pi * area) / (perimeter^2)`.
+   - `solidity`: `area / convex_hull_area`.
+3. GLCM Texture Features (3):
+   Computed over the bounding crop using `skimage.feature.graycomatrix`
+   (`distances=[1]`, `angles=[0]`, `levels=256`, `symmetric=True`,
+   `normed=True`):
+   - `glcm_contrast`
+   - `glcm_homogeneity`
+   - `glcm_energy`
+
+C. Standardization & Unsupervised Isolation Forest Training
+From the 84 unlabeled training images in the notebook, 6,963 candidate dark
+patches were extracted (Cell 23 & Cell 28). Because feature magnitudes vary
+widely (e.g., `area` in thousands vs. `solidity` in [0, 1]), all 13 features
+are normalized to zero mean and unit variance using `StandardScaler`
+(`feature_scaler.joblib`).
+
+The primary unsupervised anomaly detector is `sklearn.ensemble.IsolationForest`
+(`isolation_forest_model.joblib`) configured with:
+- `n_estimators = 150`
+- `contamination = 0.08`
+- `max_features = 1.0`
+- `max_samples = 'auto'`
+- `bootstrap = False`
+- `random_state = 42`
+
+Isolation Forest isolates observations by randomly selecting a feature and a
+split value. Anomalous oil slick patches exhibit distinct geometric, contrast,
+and texture combinations and therefore require shorter average path lengths
+to isolate (`decision_function < 0`, `predict == -1`), whereas normal sea
+clutter patches require deeper splits (`predict == +1`).
+
+D. Dual-Stage Inference Architecture (`backend/predictor.py`)
+In standalone notebook evaluation (Section VI), applying Isolation Forest
+unconditionally to every dark patch caused Class 0 natural look-alikes to be
+flagged. To solve this in deployment, `backend/predictor.py` uses a two-stage
+pipeline:
+- Stage 1 (Scene Classifier Gate): A `RandomForestClassifier`
+  (`scene_classifier.joblib`, `n_estimators=150`, `max_depth=12`,
+  `criterion='gini'`, `max_features='sqrt'`, `random_state=42`) trained on
+  2,400 CSIRO SAR scenes evaluates 10 global scene features: `mean_val`,
+  `std_val`, `skew_val` (3rd moment; observed dataset averages: Class 0 =
+  +0.46, Class 1 = -2.14), `kurt_val` (4th moment), `tot_dark`, `max_dark`,
+  `num_candidates`, `mean_aspect_ratio`, `mean_surrounding_contrast`, and
+  `mean_solidity`.
+- Stage 2 (Unsupervised Patch Segmentation): Only if the scene classifier
+  predicts `prob_oil_spill >= 0.50` does the Isolation Forest segment and
+  score candidate patches. Post-filtering requires `surrounding_contrast >= 3.0`,
+  retains major components (`area >= min(500, max_area * 0.2)` when
+  `max_area >= 1000`), and requires total spill area >= 200 pixels.
+  Normalized anomaly scores are computed as `min(max(abs(score) * 10, 0.0),
+  1.0)`, assigning `High Risk` (>= 0.70), `Moderate Risk` (< 0.70), or
+  `Low Risk`.
+
+
+================================================================================
+IV. AIS VESSEL SPATIO-TEMPORAL CORRELATION (DBSCAN)
+================================================================================
+Because the CSIRO Sentinel-1 dataset lacks real AIS transponder logs, a
+separate modular engine (`backend/ais_tracker.py`) was implemented using
+unsupervised spatial clustering without modifying `backend/predictor.py`.
+
+A. Synthetic AIS Traffic Generation
+Within the 400 x 400 SAR scene coordinate space, `generate_synthetic_vessels()`
+constructs 4 realistic maritime vessels with trajectories:
+1. `MT Pacific Voyager` (Crude Oil Tanker, MMSI: 412398000, Flag: Panama,
+   Speed: 13.5 knots, Heading: 142 deg) — positioned at `(sx + 12.0, sy + 8.0)`
+   with a 4-point trajectory passing directly through the detected slick
+   centroid `(sx, sy)`.
+2. `CMA CGM Titan` (Container Ship, MMSI: 228319000, Flag: France, Speed:
+   18.2 knots, Heading: 270 deg) — positioned in a distant lane at `(60.0,
+   50.0)`.
+3. `Nordic Carrier` (Bulk Cargo, MMSI: 257039000, Flag: Norway, Speed:
+   11.0 knots, Heading: 45 deg) — positioned at `(330.0, 70.0)`.
+4. `Blue Horizon IV` (Fishing Vessel, MMSI: 503049000, Flag: India, Speed:
+   6.8 knots, Heading: 190 deg) — positioned at `(340.0, 330.0)`.
+
+B. Unsupervised DBSCAN Spatial Clustering
+In `correlate_with_spill(slick_x, slick_y)`, the detected oil slick centroid
+and all 4 vessel coordinates are combined into a 5 x 2 spatial array and
+clustered using `sklearn.cluster.DBSCAN`:
+- `eps = 50` pixels (corresponding to ~500 meters at Sentinel-1's 10 m/pixel
+  spatial resolution).
+- `min_samples = 2` (requiring at least one vessel within `eps` of the slick
+  centroid to form a dense cluster).
+
+Unlike K-Means, DBSCAN does not require pre-specifying the number of clusters
+and naturally classifies isolated distant ships as noise (`label = -1`):
+- If `slick_cluster != -1` and `vessel_cluster == slick_cluster`, the vessel
+  is attributed as `Correlated (Primary Suspect)` (`is_suspect = True`,
+  label `High (94%)`).
+- Distant vessels receive `cluster_id = -1` and status `Noise (-1) / Clear`.
+- Euclidean pixel distance (`np.hypot`) is converted to kilometers via
+  `(dist_px * 10) / 1000`.
+- For Class 0 clean-sea predictions (`backend/main.py`), all 4 vessels remain
+  visible on the scene with `cluster_id = -1`, `is_suspect = False`, and status
+  `"Normal Marine Traffic (Clean Sea)"`.
+
+
+================================================================================
+V. SYSTEM ARCHITECTURE & FULL-STACK IMPLEMENTATION
+================================================================================
+The project is deployed as a three-tier full-stack application:
+1. ML Artifacts (`backend/models/`): `isolation_forest_model.joblib`,
+   `feature_scaler.joblib`, `scene_classifier.joblib`, and
+   `pipeline_metadata.json`.
+2. Backend REST API (`backend/main.py`): Built with FastAPI and Uvicorn,
+   exposing `GET /`, `GET /health`, `GET /model-info`, `GET /ais/correlate`,
+   and `POST /predict` (which runs `OilSpillPredictor.predict()` and passes the
+   primary spill centroid to `AISTracker.correlate_with_spill()`).
+3. Frontend Dashboard (`frontend/src/App.jsx`): Built with React 18.3.1,
+   Vite 5.4.2, Tailwind CSS 3.4.1, and Lucide-React 0.344.0. It supports SAR
+   image upload, CSIRO sample testing, 5 interactive result views (Detected
+   Spill Overlay, Isolation Forest Mask, Baseline Threshold Mask, Raw SAR
+   Image, and AIS Vessel Tracking with SVG trajectory polylines), a 13-D
+   Region Analysis table, an AIS Correlation table, and JSON report export.
+
+
+================================================================================
+VI. EXPERIMENTAL RESULTS & OBSERVED METRICS
+================================================================================
+
+A. Notebook Unsupervised Training Results (Cells 28 & 41)
+- Training Candidate Patches Extracted (84 images): 6,963
+- Anomalous Patches Detected by Isolation Forest: 557 out of 6,963 (8.00%),
+  matching `contamination = 0.08`.
+- CASE C Image-Level Evaluation (36 Test Images: 21 Class 0, 15 Class 1):
+  * Class 1 True Detection Rate (Standalone Isolation Forest): 100.0%
+  * Class 0 False Flag Rate (Standalone Isolation Forest, without Scene
+    Gate): 100.0%
+  * Pixel-level IoU / Dice: Not reported (no ground-truth pixel masks exist).
+
+B. Dual-Stage Scene Classifier Performance
+- Training Set Size: 2,400 CSIRO SAR scenes
+- Holdout Test Accuracy: 89.5%
+
+C. End-to-End Backend + AIS Inference Results (Verified Test Cases)
+
+Table II: Verified End-to-End Inference Results on CSIRO SAR Samples
+--------------------------------------------------------------------------------
+Sample Filename    Pred.  Confidence  Spill      Area     Risk      AIS Suspect
+                   Class              Detected   (px)     Level     (DBSCAN)
+--------------------------------------------------------------------------------
+class_0_00001.jpg    0     92.3%       False       0     Low Risk   None (Clear)
+class_0_00013.jpg    0     98.5%       False       0     Low Risk   None (Clear)
+class_1_00001.jpg    1    100.0%       True      4,777   High Risk  MT Pacific
+                                                                    Voyager
+                                                                    (Cluster #0)
+class_1_00002.jpg    1     63.3%       True      1,133   Moderate   Correlated
+                                                         Risk       via DBSCAN
+--------------------------------------------------------------------------------
+
+
+================================================================================
+VII. LIMITATIONS & FUTURE SCOPE
+================================================================================
+1. Absence of Pixel-Level Ground Truth: Because the CSIRO dataset lacks pixel
+   segmentation masks, quantitative pixel-wise metrics (IoU, Dice coefficient)
+   cannot be computed without manual oceanographer annotation.
+2. Synthetic AIS Coordinates: AIS trajectories in `backend/ais_tracker.py` are
+   synthetically generated around the detected slick centroid because public
+   SAR chips do not include live AIS logs.
+3. Future Extensions:
+   - Integration of GeoTIFF (`rasterio`) coordinate transforms for real-world
+     latitude/longitude mapping against live AIS feeds.
+   - Multi-temporal SAR change detection to distinguish persistent coastal
+     features from drifting oil slicks.
+
+
+================================================================================
+VIII. CONCLUSION
+================================================================================
+This project demonstrates an interpretable, modular unsupervised learning
+system for marine oil spill detection and vessel attribution. By combining
+median speckle filtering, 13-dimensional statistical/geometric/GLCM feature
+extraction, StandardScaler normalization, and Isolation Forest anomaly
+detection with a scene-level gating classifier (89.5% holdout accuracy), the
+system accurately separates Class 0 look-alikes from Class 1 oil slicks
+without requiring pixel-level segmentation masks. Furthermore, integrating
+unsupervised DBSCAN spatial clustering (`eps=50`, `min_samples=2`) bridges
+satellite anomaly detection with maritime AIS vessel tracking, enabling clear
+identification of suspect polluters inside a full-stack web application.
+
+
+================================================================================
+REFERENCES
+================================================================================
+[1] CSIRO Sentinel-1 SAR Oil Spill Dataset (`kaggle/data/`, 5,538 verified
+    400x400 grayscale chips; 5,548 total files).
+[2] F. T. Liu, K. M. Ting, and Z.-H. Zhou, "Isolation Forest," in Proc. IEEE
+    Int. Conf. Data Mining (ICDM), 2008, pp. 413-422.
+[3] M. Ester, H.-P. Kriegel, J. Sander, and X. Xu, "A density-based algorithm
+    for discovering clusters in large spatial databases with noise (DBSCAN),"
+    in Proc. KDD, 1996, pp. 226-231.
+[4] R. M. Haralick, K. Shanmugam, and I. Dinstein, "Textural features for
+    image classification," IEEE Trans. Syst., Man, Cybern., vol. SMC-3, no. 6,
+    pp. 610-621, 1973. (GLCM texture features).
+[5] L. Breiman, "Random Forests," Machine Learning, vol. 45, no. 1, pp. 5-32,
+    2001.
+================================================================================

@@ -1,0 +1,35 @@
+{
+  "project_name": "Unsupervised Sentinel-1 SAR Oil Spill Detection",
+  "model_type": "IsolationForest",
+  "n_estimators": 150,
+  "contamination": 0.08,
+  "feature_columns": [
+    "area",
+    "perimeter",
+    "aspect_ratio",
+    "compactness",
+    "solidity",
+    "mean_intensity",
+    "std_intensity",
+    "min_intensity",
+    "max_intensity",
+    "surrounding_contrast",
+    "glcm_contrast",
+    "glcm_homogeneity",
+    "glcm_energy"
+  ],
+  "preprocessing": {
+    "speckle_filter": "median_filter",
+    "kernel_size": 5,
+    "threshold_k": 0.75,
+    "min_candidate_area_px": 15
+  },
+  "image_specifications": {
+    "expected_channels": 1,
+    "expected_format": "grayscale",
+    "default_chip_size": [
+      400,
+      400
+    ]
+  }
+}
